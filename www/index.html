@@ -61,8 +61,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;ma
 
 /* ── панель навигации ── */
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
-  padding:12px 14px;backdrop-filter:blur(10px);box-shadow:var(--shadow);margin-bottom:14px}
+  background:var(--card-solid);border:1px solid var(--border);border-radius:var(--radius);
+  padding:10px 14px;backdrop-filter:blur(10px);box-shadow:var(--shadow);margin-bottom:10px;
+  position:sticky;top:0;z-index:20}
 .nav{display:flex;align-items:center;gap:8px}
 .nav-btn{width:42px;height:42px;border-radius:14px;border:1px solid var(--border);background:#fff;
   color:var(--accent);cursor:pointer;font-size:19px;display:grid;place-items:center;transition:.2s;box-shadow:0 3px 10px rgba(196,164,186,.18)}
@@ -81,39 +82,29 @@ select{appearance:none;-webkit-appearance:none;background:#fff;color:var(--text)
   box-shadow:0 6px 16px rgba(201,184,232,.5)}
 .today-btn:active{transform:scale(.95)}
 
-/* ── статистика ── */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-bottom:14px}
-.stat{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:12px 13px;
-  backdrop-filter:blur(8px);position:relative;overflow:hidden;transition:.25s}
-.stat:hover{transform:translateY(-3px)}
-.stat .ico{font-size:19px;margin-bottom:5px}
-.stat .num{font-size:22px;font-weight:800;line-height:1}
-.stat .lbl{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.25}
-.stat::after{content:"";position:absolute;right:-16px;top:-16px;width:60px;height:60px;border-radius:50%;opacity:.18}
-.s-day::after{background:var(--day)} .s-night::after{background:var(--night)}
-.s-off::after{background:var(--lav)} .s-extra::after{background:var(--gold)}
-.s-double::after{background:var(--accent)} .s-vac::after{background:var(--vac)} .s-sick::after{background:var(--sick)}
-
-/* ── цикл ── */
-.cycle{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:var(--card);
-  border:1px solid var(--border);border-radius:18px;padding:11px 14px;margin-bottom:14px;backdrop-filter:blur(8px);
-  font-size:12.5px}
-.cycle .chip{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--muted)}
+/* ── статистика-чипсы (вместо карточек) ── */
+.stats{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;margin-bottom:10px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stats::-webkit-scrollbar{display:none}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:7px 13px;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;transition:.2s;position:relative;overflow:hidden}
+.stat:hover{border-color:var(--border-strong)}
+.stat .ico{font-size:14px}
+.stat .num{font-size:15px;font-weight:900;line-height:1}
+.stat .lbl{font-size:10.5px;color:var(--muted);font-weight:600}
 .dot{width:10px;height:10px;border-radius:50%}
 .dot.d{background:var(--day)} .dot.n{background:var(--night)} .dot.o{background:var(--off)}
-.cycle .arrow{color:var(--faint);font-weight:700}
-.cycle b{color:var(--text)}
 
 /* ── календарь ── */
 .cal{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
   padding:12px;backdrop-filter:blur(10px);box-shadow:var(--shadow)}
-.weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+.weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:6px}
 .weekdays div{text-align:center;font-size:11px;font-weight:800;color:var(--muted);padding:5px 0;letter-spacing:.4px}
 .weekdays .we{color:var(--day)}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.cell{min-height:84px;border-radius:16px;border:1px solid transparent;background:var(--bg2);
-  padding:6px;cursor:pointer;position:relative;transition:.2s;display:flex;flex-direction:column;gap:5px;
-  animation:pop .35s backwards;box-shadow:0 2px 8px rgba(196,164,186,.12)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cell{min-height:78px;min-width:0;overflow:hidden;border-radius:14px;border:1px solid transparent;background:var(--bg2);
+  padding:5px;cursor:pointer;position:relative;transition:.2s;display:flex;flex-direction:column;gap:4px;
+  box-shadow:0 2px 8px rgba(196,164,186,.12)}
 .cell:hover{transform:translateY(-3px);border-color:var(--border-strong);box-shadow:0 8px 20px rgba(196,164,186,.3);z-index:2}
 .cell.dim{opacity:.35}
 .cell.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent2),0 6px 18px rgba(201,184,232,.4)}
@@ -128,7 +119,7 @@ select{appearance:none;-webkit-appearance:none;background:#fff;color:var(--text)
 .badges{display:flex;flex-direction:column;gap:4px;margin-top:auto}
 .badge{border-radius:11px;display:flex;align-items:center;justify-content:center;gap:3px;font-size:9.5px;font-weight:800;
   color:#fff;padding:4px 3px;letter-spacing:.2px;position:relative;box-shadow:0 3px 8px rgba(196,164,186,.28);
-  animation:badgeIn .3s backwards;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge.dn{background:linear-gradient(135deg,var(--day),var(--day2));color:#7a3548}
 .badge.nn{background:linear-gradient(135deg,var(--night),var(--night2));color:#2f4d7a}
 .badge.vac{background:linear-gradient(135deg,var(--vac),var(--vac2));color:#2d6b52}
@@ -190,7 +181,7 @@ select{appearance:none;-webkit-appearance:none;background:#fff;color:var(--text)
   font-size:10.5px;cursor:pointer;flex-shrink:0;transition:.2s}
 .extra-item .typebtn.dn{background:linear-gradient(135deg,var(--day),var(--day2));color:#7a3548}
 .extra-item .typebtn.nn{background:linear-gradient(135deg,var(--night),var(--night2));color:#2f4d7a}
-.extra-item input{flex:1;background:transparent;border:none;color:var(--text);font-size:13.5px;font-weight:700;outline:none;min-width:0}
+.extra-item input{flex:1;background:transparent;border:none;color:var(--text);font-size:16px;font-weight:700;outline:none;min-width:0}
 .extra-item input::placeholder{color:var(--faint)}
 .extra-item .del{width:34px;height:34px;border-radius:11px;border:1px solid var(--border);background:#fff;
   color:var(--muted);cursor:pointer;font-size:15px;flex-shrink:0;transition:.2s}
@@ -199,11 +190,11 @@ select{appearance:none;-webkit-appearance:none;background:#fff;color:var(--text)
   color:var(--muted);font-weight:800;font-size:13px;cursor:pointer;transition:.2s;display:flex;gap:7px;align-items:center;justify-content:center}
 .add-btn:hover{border-color:var(--accent);color:var(--accent)}
 .text-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:11px 13px;
-  color:var(--text);font-size:13.5px;font-weight:700;outline:none;transition:.2s;font-family:inherit}
+  color:var(--text);font-size:16px;font-weight:700;outline:none;transition:.2s;font-family:inherit}
 .text-input:focus{border-color:var(--accent)}
 .range-row{display:flex;gap:9px}
 .range-row input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:10px 11px;
-  color:var(--text);font-size:13.5px;font-weight:700;outline:none;min-width:0;transition:.2s;font-family:inherit}
+  color:var(--text);font-size:16px;font-weight:700;outline:none;min-width:0;transition:.2s;font-family:inherit}
 .range-row input:focus{border-color:var(--accent)}
 #vacDays{flex:0 0 88px;text-align:center}
 .mini-btn{flex:1;padding:11px;border-radius:13px;border:1px solid var(--border);background:var(--bg);
@@ -237,10 +228,27 @@ footer{text-align:center;color:var(--faint);font-size:12px;margin-top:26px;line-
 .decor span:nth-child(3){animation-delay:1.2s}
 .decor span:nth-child(4){animation-delay:1.8s}
 .decor span:nth-child(5){animation-delay:2.4s}
-@media(max-width:400px){
-  .cell{min-height:76px;padding:5px}
-  .badge{font-size:8.5px}
-  .month-title{min-width:0;font-size:18px}
+@media(max-width:480px){
+  .cell{min-height:60px;padding:4px;gap:3px;border-radius:12px}
+  .badge{font-size:7.5px;padding:3px 2px;border-radius:8px}
+  .dnum{font-size:11.5px}
+  .tag{font-size:7.5px;padding:1px 3px}
+  .grid{gap:4px}
+  .weekdays{gap:4px;margin-bottom:4px}
+  .cal{padding:7px;border-radius:16px}
+  .toolbar{padding:8px 10px;gap:6px;flex-wrap:nowrap;border-radius:16px}
+  .month-title{min-width:0;font-size:16px;flex:1}
+  .nav-btn{width:36px;height:36px;font-size:16px}
+  select{padding:7px 24px 7px 9px;font-size:12px}
+  .today-btn{padding:8px 10px;font-size:12px}
+  .wrap{padding:10px 8px 90px}
+  header{margin-bottom:10px}
+  .logo{width:44px;height:44px;font-size:23px}
+  .brand h1{font-size:17px}
+  .brand p{display:none}
+  .pill-btn{padding:9px 11px;font-size:11.5px}
+  .legend{gap:7px;font-size:10.5px;margin-top:12px}
+  .legend .li{padding:5px 8px}
 }
 </style>
 </head>
@@ -277,23 +285,12 @@ footer{text-align:center;color:var(--faint);font-size:12px;margin-top:26px;line-
   </div>
 </div>
 
-<div class="stats" id="stats"></div>
-
-<div class="cycle">
-  <span class="chip"><b>Цикл 8 дней:</b></span>
-  <span class="chip"><span class="dot d"></span>Дневная</span><span class="arrow">→</span>
-  <span class="chip"><span class="dot d"></span>Дневная</span><span class="arrow">→</span>
-  <span class="chip"><span class="dot o"></span>Выходной</span><span class="arrow">→</span>
-  <span class="chip"><span class="dot n"></span>Ночная</span><span class="arrow">→</span>
-  <span class="chip"><span class="dot n"></span>Ночная</span><span class="arrow">→</span>
-  <span class="chip"><span class="dot o"></span>×3</span>
-  <span class="arrow">↻</span>
-</div>
-
 <div class="cal">
-  <div class="weekdays" id="weekdays"></div>
-  <div class="grid" id="grid"></div>
+    <div class="weekdays" id="weekdays"></div>
+    <div class="grid" id="grid"></div>
 </div>
+
+<div class="stats" id="stats"></div>
 
 <div class="legend">
   <div class="li"><span class="dot d"></span> Дневная смена</div>
@@ -334,7 +331,7 @@ footer{text-align:center;color:var(--faint);font-size:12px;margin-top:26px;line-
 
     <div class="field">
       <label>Название дня</label>
-      <input type="text" class="text-input" id="mName" placeholder="Например: День рождения 🎂" maxlength="30">
+      <input type="text" class="text-input" id="mName" placeholder="Например: День рождения 🎂" maxlength="20">
     </div>
 
     <div class="field">
@@ -490,27 +487,26 @@ function render(){
 
     const cell=document.createElement('div');
     cell.className='cell'+(inMonth?'':' dim')+(k===todayKey?' today':'')+(st==='vac'?' vac-cell':st==='sick'?' sick-cell':'');
-    cell.style.animationDelay=(i*8)+'ms';
     cell.title=cday+' '+MONTHS[cm]+' '+cy+(dd.name?' — '+dd.name:'')+(st==='vac'?' • отпуск':st==='sick'?' • больничный':'');
 
     let badgesHTML;
     if(st==='vac'||st==='sick'){
-      badgesHTML='<div class="badge '+st+'" style="animation-delay:'+(i*8+120)+'ms">'+(st==='vac'?'🏖️ Отпуск':'🤒 Больничный')+'</div>';
+      badgesHTML='<div class="badge '+st+'">'+(st==='vac'?'🏖️ Отпуск':'🤒 Больничный')+'</div>';
     }else{
       const badges=[];
       if(base!=='OFF') badges.push({type:base,extra:false,dbl:(dd.double&&base!=='OFF')});
       dd.extras.forEach(e=>badges.push({type:e.type,extra:true}));
-      badgesHTML=badges.map((b,bi)=>
-        '<div class="badge '+(b.type==='DN'?'dn':'nn')+(b.extra?' extra':'')+'" style="animation-delay:'+(i*8+bi*40+120)+'ms">'
+      badgesHTML=badges.map(b=>
+        '<div class="badge '+(b.type==='DN'?'dn':'nn')+(b.extra?' extra':'')+'">'
         +(b.type==='DN'?'☀️ Дневная':'🌙 Ночная')+(b.dbl?'<span class="x2">×2</span>':'')+'</div>'
       ).join('');
     }
 
     let tags=[];
-    if(dd.name) tags.push('<span class="tag name">✦ '+escapeHTML(dd.name)+'</span>');
+    if(dd.name) tags.push('<span class="tag name" title="'+escapeHTML(dd.name)+'">✦ '+escapeHTML(dd.name.slice(0,14))+'</span>');
     if(!st){
       if(dd.double&&base!=='OFF') tags.push('<span class="tag gold">Двойная</span>');
-      dd.extras.forEach(e=>{ if(e.label) tags.push('<span class="tag">• '+escapeHTML(e.label)+'</span>'); });
+      dd.extras.forEach(e=>{ if(e.label) tags.push('<span class="tag">• '+escapeHTML(e.label.slice(0,14))+'</span>'); });
     }
 
     cell.innerHTML='<div class="dnum">'+cday+'</div><span class="plus">✎</span><div class="tags">'+tags.join('')+'</div><div class="badges">'+badgesHTML+'</div>';
