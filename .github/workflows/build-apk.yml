@@ -13,7 +13,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setup Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -21,7 +21,15 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+
+      - name: Accept licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
       - name: Install Cordova
         run: npm install -g cordova
@@ -29,8 +37,11 @@ jobs:
       - name: Add Android platform
         run: cordova platform add android
 
-      - name: Build APK
-        run: cordova build android
+      - name: Build APK (verbose)
+        run: cordova build android --verbose
+
+      - name: Show APK dir
+        run: ls -laR platforms/android/app/build/outputs/ || true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
