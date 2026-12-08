@@ -11,10 +11,10 @@
     <preference name="DisallowOverscroll" value="true" />
     <preference name="android-minSdkVersion" value="24" />
     <preference name="android-targetSdkVersion" value="34" />
-    <preference name="BackgroundColor" value="0xfff7e4ec" />
+    <preference name="BackgroundColor" value="#F7E4EC" />
     <preference name="SplashScreen" value="screen" />
-    <preference name="SplashScreenBackgroundColor" value="0xfff7e4ec" />
-    <preference name="StatusBarBackground" value="0xfff7e4ec" />
+    <preference name="SplashScreenBackgroundColor" value="#F7E4EC" />
+    <preference name="StatusBarBackground" value="#F7E4EC" />
     <preference name="StatusBarStyle" value="default" />
     <platform name="android">
         <icon density="ldpi" src="www/img/icon-ldpi.png" />
