@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f7e4ec">
+<title>Мой график 🐱</title>
+<style>
+:root{
+  --bg:#faf3f7; --bg2:#ffffff;
+  --card:rgba(255,255,255,.72); --card-solid:#fffafc;
+  --border:rgba(214,178,196,.35); --border-strong:rgba(214,178,196,.6);
+  --text:#5c4a55; --muted:#a08a97; --faint:#c4b2bc;
+  --day:#ff9eb0; --day2:#ffc2ce;          /* пастельно-розовый */
+  --night:#a8c8f0; --night2:#c9defa;      /* пастельно-голубой */
+  --vac:#a8dcc8; --vac2:#c8eedd;          /* мятный */
+  --sick:#ffd3a1; --sick2:#ffe6c4;        /* персиковый */
+  --off:#efe6ec;
+  --gold:#f5d78e;
+  --accent:#d8a7c7; --accent2:#b8c9ee;    /* лаванда + небесно-голубой */
+  --lav:#c9b8e8;
+  --radius:22px; --shadow:0 10px 30px rgba(196,164,186,.25);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Comfortaa",Arial,sans-serif;
+  background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+/* мягкое пастельное небо */
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;
+  background:linear-gradient(180deg,#fdf0f5 0%,#f6f0fb 45%,#eef4fc 100%)}
+.sky span{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55}
+.s1{width:340px;height:340px;background:#ffd9e6;top:-100px;left:-80px;animation:drift 18s ease-in-out infinite}
+.s2{width:300px;height:300px;background:#d9e6ff;bottom:-80px;right:-60px;animation:drift 22s ease-in-out infinite reverse}
+.s3{width:260px;height:260px;background:#e3f5ec;top:45%;left:60%;animation:drift 26s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,30px)}}
+
+/* плавающие котики и облачка на фоне */
+.floaty{position:fixed;z-index:0;pointer-events:none;opacity:.5;font-size:26px;animation:floaty 9s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-16px) rotate(5deg)}}
+
+.wrap{max-width:680px;margin:0 auto;padding:18px 14px 100px;position:relative;z-index:1}
+
+/* ── шапка ── */
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font-size:27px;
+  background:linear-gradient(135deg,var(--day2),var(--lav));box-shadow:0 6px 18px rgba(216,167,199,.45);
+  animation:bob 3.5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+.brand h1{font-size:19px;font-weight:800;color:var(--text)}
+.brand p{font-size:12px;color:var(--muted);margin-top:1px}
+.pill-btn{display:flex;align-items:center;gap:7px;padding:11px 15px;border-radius:16px;border:1px solid var(--border);
+  background:var(--card);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;backdrop-filter:blur(8px);
+  transition:.25s;white-space:nowrap;box-shadow:0 4px 14px rgba(196,164,186,.2)}
+.pill-btn:hover{transform:translateY(-2px);border-color:var(--border-strong)}
+.pill-btn:active{transform:scale(.96)}
+
+/* ── панель навигации ── */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:12px 14px;backdrop-filter:blur(10px);box-shadow:var(--shadow);margin-bottom:14px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav-btn{width:42px;height:42px;border-radius:14px;border:1px solid var(--border);background:#fff;
+  color:var(--accent);cursor:pointer;font-size:19px;display:grid;place-items:center;transition:.2s;box-shadow:0 3px 10px rgba(196,164,186,.18)}
+.nav-btn:hover{transform:scale(1.08)}
+.nav-btn:active{transform:scale(.92)}
+.month-title{font-size:21px;font-weight:800;min-width:190px;text-align:center}
+.month-title .yr{color:var(--muted);font-weight:600}
+.selects{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select{appearance:none;-webkit-appearance:none;background:#fff;color:var(--text);
+  border:1px solid var(--border);border-radius:13px;padding:9px 30px 9px 13px;font-size:13.5px;font-weight:700;
+  cursor:pointer;transition:.2s;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a08a97' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center}
+.today-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;
+  border-radius:13px;padding:10px 16px;font-size:13.5px;font-weight:800;cursor:pointer;transition:.25s;
+  box-shadow:0 6px 16px rgba(201,184,232,.5)}
+.today-btn:active{transform:scale(.95)}
+
+/* ── статистика ── */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:12px 13px;
+  backdrop-filter:blur(8px);position:relative;overflow:hidden;transition:.25s}
+.stat:hover{transform:translateY(-3px)}
+.stat .ico{font-size:19px;margin-bottom:5px}
+.stat .num{font-size:22px;font-weight:800;line-height:1}
+.stat .lbl{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.25}
+.stat::after{content:"";position:absolute;right:-16px;top:-16px;width:60px;height:60px;border-radius:50%;opacity:.18}
+.s-day::after{background:var(--day)} .s-night::after{background:var(--night)}
+.s-off::after{background:var(--lav)} .s-extra::after{background:var(--gold)}
+.s-double::after{background:var(--accent)} .s-vac::after{background:var(--vac)} .s-sick::after{background:var(--sick)}
+
+/* ── цикл ── */
+.cycle{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:var(--card);
+  border:1px solid var(--border);border-radius:18px;padding:11px 14px;margin-bottom:14px;backdrop-filter:blur(8px);
+  font-size:12.5px}
+.cycle .chip{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.d{background:var(--day)} .dot.n{background:var(--night)} .dot.o{background:var(--off)}
+.cycle .arrow{color:var(--faint);font-weight:700}
+.cycle b{color:var(--text)}
+
+/* ── календарь ── */
+.cal{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:12px;backdrop-filter:blur(10px);box-shadow:var(--shadow)}
+.weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+.weekdays div{text-align:center;font-size:11px;font-weight:800;color:var(--muted);padding:5px 0;letter-spacing:.4px}
+.weekdays .we{color:var(--day)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cell{min-height:84px;border-radius:16px;border:1px solid transparent;background:var(--bg2);
+  padding:6px;cursor:pointer;position:relative;transition:.2s;display:flex;flex-direction:column;gap:5px;
+  animation:pop .35s backwards;box-shadow:0 2px 8px rgba(196,164,186,.12)}
+.cell:hover{transform:translateY(-3px);border-color:var(--border-strong);box-shadow:0 8px 20px rgba(196,164,186,.3);z-index:2}
+.cell.dim{opacity:.35}
+.cell.today{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent2),0 6px 18px rgba(201,184,232,.4)}
+.cell.today .dnum{color:var(--accent);font-weight:900}
+.dnum{font-size:13px;font-weight:800}
+.cell.today .dnum::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;
+  background:var(--accent);margin-left:4px;vertical-align:middle;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.6)}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.cell .plus{position:absolute;top:5px;right:6px;font-size:12px;color:var(--faint);opacity:0;transition:.2s}
+.cell:hover .plus{opacity:1}
+.badges{display:flex;flex-direction:column;gap:4px;margin-top:auto}
+.badge{border-radius:11px;display:flex;align-items:center;justify-content:center;gap:3px;font-size:9.5px;font-weight:800;
+  color:#fff;padding:4px 3px;letter-spacing:.2px;position:relative;box-shadow:0 3px 8px rgba(196,164,186,.28);
+  animation:badgeIn .3s backwards;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge.dn{background:linear-gradient(135deg,var(--day),var(--day2));color:#7a3548}
+.badge.nn{background:linear-gradient(135deg,var(--night),var(--night2));color:#2f4d7a}
+.badge.vac{background:linear-gradient(135deg,var(--vac),var(--vac2));color:#2d6b52}
+.badge.sick{background:linear-gradient(135deg,var(--sick),var(--sick2));color:#8a5a1d}
+.badge.extra{outline:2px dashed rgba(255,255,255,.85);outline-offset:-3px}
+.badge .x2{position:absolute;top:-5px;right:-4px;background:var(--gold);color:#7a5a10;font-size:8px;
+  font-weight:900;border-radius:7px;padding:1px 4px;box-shadow:0 2px 5px rgba(196,164,186,.35)}
+@keyframes badgeIn{from{transform:scale(0)}to{transform:scale(1)}}
+.tags{display:flex;flex-direction:column;gap:3px}
+.tag{font-size:9px;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--border);
+  border-radius:7px;padding:2px 5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag.gold{color:#a5822a;border-color:rgba(245,215,142,.6)}
+.tag.name{color:#8a5aa8;border-color:rgba(201,184,232,.6);font-weight:800}
+.cell.vac-cell{background:linear-gradient(rgba(168,220,200,.16),rgba(168,220,200,.16)),var(--bg2);border-color:rgba(168,220,200,.5)}
+.cell.sick-cell{background:linear-gradient(rgba(255,211,161,.18),rgba(255,211,161,.18)),var(--bg2);border-color:rgba(255,211,161,.55)}
+
+/* ── легенда ── */
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px;font-size:12px;color:var(--muted);font-weight:600}
+.legend .li{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:6px 10px}
+
+/* ── модалки ── */
+.overlay{position:fixed;inset:0;background:rgba(120,90,110,.35);backdrop-filter:blur(8px);z-index:50;
+  display:flex;align-items:flex-end;justify-content:center;padding:0;opacity:0;pointer-events:none;transition:.25s}
+.overlay.open{opacity:1;pointer-events:auto}
+.modal{width:100%;max-width:520px;background:var(--card-solid);border:1px solid var(--border-strong);
+  border-radius:28px 28px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(150,110,135,.25);
+  transform:translateY(40px);transition:.32s cubic-bezier(.2,.9,.3,1.1);max-height:92vh;overflow-y:auto}
+.overlay.open .modal{transform:none}
+.grip{width:44px;height:5px;border-radius:3px;background:var(--off);margin:0 auto 14px}
+.modal h2{font-size:19px;font-weight:800;margin-bottom:2px;display:flex;align-items:center;gap:8px}
+.modal .sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+.base-line{display:flex;align-items:center;gap:11px;background:var(--bg);border:1px solid var(--border);
+  border-radius:16px;padding:11px 13px;margin-bottom:14px}
+.base-line .badge{width:auto;min-width:110px;height:40px;font-size:11px;border-radius:13px;padding:0 12px}
+.base-line .txt{font-size:13.5px;font-weight:700}
+.base-line .txt small{display:block;color:var(--muted);font-weight:500;font-size:11.5px;margin-top:2px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:7px;letter-spacing:.4px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;background:var(--bg);
+  border:1px solid var(--border);border-radius:15px;padding:11px 13px}
+.switch-row span{font-size:13.5px;font-weight:700}
+.switch{width:48px;height:28px;border-radius:20px;background:var(--off);position:relative;cursor:pointer;transition:.25s;flex-shrink:0}
+.switch::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.25s;box-shadow:0 2px 6px rgba(150,110,135,.3)}
+.switch.on{background:linear-gradient(135deg,var(--gold),#fbe9b8)}
+.switch.on::after{left:23px}
+.seg{display:flex;gap:7px}
+.seg button{flex:1;padding:10px 6px;border-radius:13px;border:1px solid var(--border);background:#fff;
+  color:var(--muted);font-weight:800;font-size:12px;cursor:pointer;transition:.2s}
+.seg button.active.dn{background:linear-gradient(135deg,var(--day),var(--day2));color:#7a3548;border-color:transparent}
+.seg button.active.nn{background:linear-gradient(135deg,var(--night),var(--night2));color:#2f4d7a;border-color:transparent}
+.seg button.active.off{background:var(--off);color:var(--text)}
+.seg button.active.vac{background:linear-gradient(135deg,var(--vac),var(--vac2));color:#2d6b52;border-color:transparent}
+.seg button.active.sick{background:linear-gradient(135deg,var(--sick),var(--sick2));color:#8a5a1d;border-color:transparent}
+.extras{display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
+.extra-item{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--border);
+  border-radius:14px;padding:8px 9px}
+.extra-item .typebtn{width:88px;height:38px;border-radius:12px;border:none;color:#fff;font-weight:800;
+  font-size:10.5px;cursor:pointer;flex-shrink:0;transition:.2s}
+.extra-item .typebtn.dn{background:linear-gradient(135deg,var(--day),var(--day2));color:#7a3548}
+.extra-item .typebtn.nn{background:linear-gradient(135deg,var(--night),var(--night2));color:#2f4d7a}
+.extra-item input{flex:1;background:transparent;border:none;color:var(--text);font-size:13.5px;font-weight:700;outline:none;min-width:0}
+.extra-item input::placeholder{color:var(--faint)}
+.extra-item .del{width:34px;height:34px;border-radius:11px;border:1px solid var(--border);background:#fff;
+  color:var(--muted);cursor:pointer;font-size:15px;flex-shrink:0;transition:.2s}
+.extra-item .del:hover{color:var(--day);border-color:var(--day)}
+.add-btn{width:100%;padding:11px;border-radius:13px;border:1.5px dashed var(--border-strong);background:transparent;
+  color:var(--muted);font-weight:800;font-size:13px;cursor:pointer;transition:.2s;display:flex;gap:7px;align-items:center;justify-content:center}
+.add-btn:hover{border-color:var(--accent);color:var(--accent)}
+.text-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:11px 13px;
+  color:var(--text);font-size:13.5px;font-weight:700;outline:none;transition:.2s;font-family:inherit}
+.text-input:focus{border-color:var(--accent)}
+.range-row{display:flex;gap:9px}
+.range-row input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:10px 11px;
+  color:var(--text);font-size:13.5px;font-weight:700;outline:none;min-width:0;transition:.2s;font-family:inherit}
+.range-row input:focus{border-color:var(--accent)}
+#vacDays{flex:0 0 88px;text-align:center}
+.mini-btn{flex:1;padding:11px;border-radius:13px;border:1px solid var(--border);background:var(--bg);
+  color:var(--text);font-weight:800;font-size:12.5px;cursor:pointer;transition:.2s;font-family:inherit}
+.mini-btn:hover{transform:translateY(-1px);border-color:var(--border-strong)}
+.vac-err{color:#e0708a;font-size:12px;font-weight:700;margin-top:8px;display:none}
+.vac-item{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--border);
+  border-radius:16px;padding:9px 11px;margin-bottom:8px;animation:pop .3s backwards}
+.vac-ico{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-size:17px;flex-shrink:0}
+.vac-ico.vac{background:linear-gradient(135deg,var(--vac),var(--vac2))}
+.vac-ico.sick{background:linear-gradient(135deg,var(--sick),var(--sick2))}
+.vac-info{flex:1;min-width:0}
+.vac-info .t{font-weight:800;font-size:13px}
+.vac-info .d{font-size:11.5px;color:var(--muted);margin-top:2px}
+.vac-item .del{width:34px;height:34px;border-radius:11px;border:1px solid var(--border);background:#fff;
+  color:var(--muted);cursor:pointer;font-size:14px;flex-shrink:0}
+.vac-empty{color:var(--faint);text-align:center;padding:16px;font-size:13px}
+.modal-actions{display:flex;gap:9px;margin-top:18px}
+.btn{flex:1;padding:13px;border-radius:15px;font-size:13.5px;font-weight:800;cursor:pointer;transition:.2s;border:none;font-family:inherit}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 6px 16px rgba(201,184,232,.5)}
+.btn.primary:active{transform:scale(.97)}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn.ghost:hover{border-color:var(--day);color:var(--day)}
+.hint{font-size:11.5px;color:var(--faint);margin-top:11px;text-align:center}
+footer{text-align:center;color:var(--faint);font-size:12px;margin-top:26px;line-height:1.7}
+
+/* decor row */
+.decor{display:flex;justify-content:center;gap:14px;font-size:24px;margin:18px 0 4px;opacity:.85}
+.decor span{animation:bob 4s ease-in-out infinite}
+.decor span:nth-child(2){animation-delay:.6s}
+.decor span:nth-child(3){animation-delay:1.2s}
+.decor span:nth-child(4){animation-delay:1.8s}
+.decor span:nth-child(5){animation-delay:2.4s}
+@media(max-width:400px){
+  .cell{min-height:76px;padding:5px}
+  .badge{font-size:8.5px}
+  .month-title{min-width:0;font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="sky"><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
+<div class="floaty" style="top:12%;right:6%;animation-delay:0s">🐱</div>
+<div class="floaty" style="top:55%;left:4%;animation-delay:1.4s">🧶</div>
+<div class="floaty" style="top:80%;right:10%;animation-delay:2.2s">🐴</div>
+<div class="floaty" style="top:30%;left:8%;animation-delay:3s;font-size:20px">🧸</div>
+
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="logo">🐱</div>
+    <div>
+      <h1>Мой график</h1>
+      <p>сменочки, отпуски и вязаное настроение 🧶</p>
+    </div>
+  </div>
+  <button class="pill-btn" id="vacBtn">🏖️ Отпуска и больничные</button>
+</header>
+
+<div class="toolbar">
+  <div class="nav">
+    <button class="nav-btn" id="prevBtn">‹</button>
+    <div class="month-title" id="monthTitle"></div>
+    <button class="nav-btn" id="nextBtn">›</button>
+  </div>
+  <div class="selects">
+    <select id="monthSel"></select>
+    <select id="yearSel"></select>
+    <button class="today-btn" id="todayBtn">Сегодня 🌸</button>
+  </div>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<div class="cycle">
+  <span class="chip"><b>Цикл 8 дней:</b></span>
+  <span class="chip"><span class="dot d"></span>Дневная</span><span class="arrow">→</span>
+  <span class="chip"><span class="dot d"></span>Дневная</span><span class="arrow">→</span>
+  <span class="chip"><span class="dot o"></span>Выходной</span><span class="arrow">→</span>
+  <span class="chip"><span class="dot n"></span>Ночная</span><span class="arrow">→</span>
+  <span class="chip"><span class="dot n"></span>Ночная</span><span class="arrow">→</span>
+  <span class="chip"><span class="dot o"></span>×3</span>
+  <span class="arrow">↻</span>
+</div>
+
+<div class="cal">
+  <div class="weekdays" id="weekdays"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="legend">
+  <div class="li"><span class="dot d"></span> Дневная смена</div>
+  <div class="li"><span class="dot n"></span> Ночная смена</div>
+  <div class="li"><span class="dot" style="background:var(--vac)"></span> Отпуск</div>
+  <div class="li"><span class="dot" style="background:var(--sick)"></span> Больничный</div>
+</div>
+
+<div class="decor"><span>🐱</span><span>🧶</span><span>🐴</span><span>🧸</span><span>🐱</span></div>
+<footer>Нажми на день — добавишь смену, название или отпуск 🌷<br>Данные хранятся прямо на телефоне 💗</footer>
+
+</div>
+
+<!-- Модалка дня -->
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <div class="grip"></div>
+    <h2 id="mTitle"></h2>
+    <div class="sub" id="mSub"></div>
+    <div class="base-line" id="mBase"></div>
+
+    <div class="field">
+      <label>Смена по графику (можно поправить)</label>
+      <div class="seg" id="mSeg">
+        <button data-v="auto">Авто</button>
+        <button data-v="DN">Дневная</button>
+        <button data-v="NN">Ночная</button>
+        <button data-v="OFF">Выходной</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="switch-row">
+        <span>💰 Двойная оплата (праздник)</span>
+        <div class="switch" id="mDouble"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Название дня</label>
+      <input type="text" class="text-input" id="mName" placeholder="Например: День рождения 🎂" maxlength="30">
+    </div>
+
+    <div class="field">
+      <label>Внеочередные смены (подработки)</label>
+      <div class="extras" id="mExtras"></div>
+      <button class="add-btn" id="mAdd"><span>＋</span> Добавить смену</button>
+    </div>
+
+    <div class="field">
+      <label>Отпуск / больничный с этого дня</label>
+      <div class="range-row">
+        <button class="mini-btn" id="mAddVac">🏖️ Отпуск</button>
+        <button class="mini-btn" id="mAddSick">🤒 Больничный</button>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn ghost" id="mReset">Сбросить</button>
+      <button class="btn primary" id="mSave">Готово 🌸</button>
+    </div>
+    <div class="hint">«Подра» — подработка, «Двойная» — праздничная смена</div>
+  </div>
+</div>
+
+<!-- Менеджер отпусков -->
+<div class="overlay" id="vacOverlay" style="z-index:60">
+  <div class="modal">
+    <div class="grip"></div>
+    <h2>🏖️ Отпуска и больничные</h2>
+    <div class="sub">Добавь период по количеству дней — деньки отметятся на календаре 🧶</div>
+
+    <div class="field">
+      <label>Тип периода</label>
+      <div class="seg" id="vacSeg">
+        <button data-v="vac">🏖️ Отпуск</button>
+        <button data-v="sick">🤒 Больничный</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Дата начала и количество дней</label>
+      <div class="range-row">
+        <input type="date" id="vacStart">
+        <input type="number" id="vacDays" min="1" max="366" value="7">
+      </div>
+      <div class="vac-err" id="vacErr"></div>
+    </div>
+
+    <button class="btn primary" id="vacAddBtn" style="width:100%">＋ Добавить период</button>
+
+    <div class="field" style="margin-top:18px">
+      <label>Добавленные периоды</label>
+      <div id="vacList"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn ghost" id="vacClose" style="flex:1">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ===== НАСТРОЙКИ ===== */
+const PATTERN = ['DN','DN','OFF','NN','NN','OFF','OFF','OFF'];
+const ANCHOR  = Date.UTC(2026, 9, 3);
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const WD = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const WD_FULL = ['понедельник','вторник','среда','четверг','пятница','суббота','воскресенье'];
+const DAYNAME = {DN:'Дневная смена', NN:'Ночная смена', OFF:'Выходной'};
+const FULLBADGE = {DN:'Дневная', NN:'Ночная', OFF:'Выходной', vac:'Отпуск', sick:'Больничный'};
+
+/* ===== СОСТОЯНИЕ ===== */
+let cur = new Date(); cur.setDate(1);
+let edits = load('shift_edits_v1', {});
+let ranges = load('shift_ranges_v1', []);
+
+function load(k,d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+function saveEdits(){ localStorage.setItem('shift_edits_v1', JSON.stringify(edits)); }
+function saveRanges(){ localStorage.setItem('shift_ranges_v1', JSON.stringify(ranges)); }
+
+/* ===== ЛОГИКА СМЕН ===== */
+function baseShift(y,m,d){
+  const diff = Math.round((Date.UTC(y,m,d) - ANCHOR)/86400000);
+  return PATTERN[((diff%8)+8)%8];
+}
+function keyOf(y,m,d){ return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'); }
+function getDay(k){ return edits[k] || {override:null, double:false, extras:[], name:''}; }
+function effectiveBase(k,y,m,d){ return getDay(k).override || baseShift(y,m,d); }
+function escapeHTML(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ===== СТАТУСЫ ОТПУСК/БОЛЬНИЧНЫЙ ===== */
+function buildStatusMap(){
+  const map={};
+  for(const r of ranges){
+    const p=r.start.split('-').map(Number);
+    for(let i=0;i<r.days;i++){
+      const dt=new Date(p[0],p[1]-1,p[2]+i);
+      const k=keyOf(dt.getFullYear(),dt.getMonth(),dt.getDate());
+      if(!map[k]) map[k]=r.type;
+    }
+  }
+  return map;
+}
+
+/* ===== ВЫБОРЫ ===== */
+const monthSel=document.getElementById('monthSel'), yearSel=document.getElementById('yearSel');
+MONTHS.forEach((mn,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=mn; monthSel.appendChild(o); });
+for(let y=2024;y<=2032;y++){ const o=document.createElement('option'); o.value=y; o.textContent=y; yearSel.appendChild(o); }
+monthSel.onchange=()=>{ cur.setMonth(+monthSel.value); render(); };
+yearSel.onchange=()=>{ cur.setFullYear(+yearSel.value); render(); };
+document.getElementById('prevBtn').onclick=()=>{ cur.setMonth(cur.getMonth()-1); render(); };
+document.getElementById('nextBtn').onclick=()=>{ cur.setMonth(cur.getMonth()+1); render(); };
+document.getElementById('todayBtn').onclick=()=>{ const n=new Date(); cur=new Date(n.getFullYear(),n.getMonth(),1); render(); };
+
+/* ===== ДНИ НЕДЕЛИ ===== */
+const wdEl=document.getElementById('weekdays');
+WD.forEach((w,i)=>{ const d=document.createElement('div'); d.textContent=w; if(i>=5)d.className='we'; wdEl.appendChild(d); });
+
+/* ===== РЕНДЕР ===== */
+function render(){
+  const y=cur.getFullYear(), m=cur.getMonth();
+  monthSel.value=m; yearSel.value=y;
+  document.getElementById('monthTitle').innerHTML=MONTHS[m]+' <span class="yr">'+y+'</span>';
+
+  const grid=document.getElementById('grid'); grid.innerHTML='';
+  const first=new Date(y,m,1);
+  const startOffset=(first.getDay()+6)%7;
+  const startDate=new Date(y,m,1-startOffset);
+  const today=new Date(); today.setHours(0,0,0,0);
+  const todayKey=keyOf(today.getFullYear(),today.getMonth(),today.getDate());
+  let counts={DN:0,NN:0,OFF:0,extra:0,dbl:0,vac:0,sick:0};
+  const statusMap=buildStatusMap();
+
+  for(let i=0;i<42;i++){
+    const cd=new Date(startDate.getFullYear(),startDate.getMonth(),startDate.getDate()+i);
+    const cy=cd.getFullYear(),cm=cd.getMonth(),cday=cd.getDate();
+    const k=keyOf(cy,cm,cday);
+    const inMonth=(cm===m);
+    const dd=getDay(k);
+    const base=effectiveBase(k,cy,cm,cday);
+    const st=statusMap[k]||null;
+
+    if(inMonth){
+      if(st==='vac') counts.vac++;
+      else if(st==='sick') counts.sick++;
+      else{
+        if(base==='DN')counts.DN++; else if(base==='NN')counts.NN++; else counts.OFF++;
+        counts.extra+=dd.extras.length;
+        if(dd.double&&base!=='OFF') counts.dbl++;
+      }
+    }
+
+    const cell=document.createElement('div');
+    cell.className='cell'+(inMonth?'':' dim')+(k===todayKey?' today':'')+(st==='vac'?' vac-cell':st==='sick'?' sick-cell':'');
+    cell.style.animationDelay=(i*8)+'ms';
+    cell.title=cday+' '+MONTHS[cm]+' '+cy+(dd.name?' — '+dd.name:'')+(st==='vac'?' • отпуск':st==='sick'?' • больничный':'');
+
+    let badgesHTML;
+    if(st==='vac'||st==='sick'){
+      badgesHTML='<div class="badge '+st+'" style="animation-delay:'+(i*8+120)+'ms">'+(st==='vac'?'🏖️ Отпуск':'🤒 Больничный')+'</div>';
+    }else{
+      const badges=[];
+      if(base!=='OFF') badges.push({type:base,extra:false,dbl:(dd.double&&base!=='OFF')});
+      dd.extras.forEach(e=>badges.push({type:e.type,extra:true}));
+      badgesHTML=badges.map((b,bi)=>
+        '<div class="badge '+(b.type==='DN'?'dn':'nn')+(b.extra?' extra':'')+'" style="animation-delay:'+(i*8+bi*40+120)+'ms">'
+        +(b.type==='DN'?'☀️ Дневная':'🌙 Ночная')+(b.dbl?'<span class="x2">×2</span>':'')+'</div>'
+      ).join('');
+    }
+
+    let tags=[];
+    if(dd.name) tags.push('<span class="tag name">✦ '+escapeHTML(dd.name)+'</span>');
+    if(!st){
+      if(dd.double&&base!=='OFF') tags.push('<span class="tag gold">Двойная</span>');
+      dd.extras.forEach(e=>{ if(e.label) tags.push('<span class="tag">• '+escapeHTML(e.label)+'</span>'); });
+    }
+
+    cell.innerHTML='<div class="dnum">'+cday+'</div><span class="plus">✎</span><div class="tags">'+tags.join('')+'</div><div class="badges">'+badgesHTML+'</div>';
+    cell.onclick=()=>openModal(k,cy,cm,cday);
+    grid.appendChild(cell);
+  }
+  renderStats(counts);
+}
+
+function renderStats(c){
+  document.getElementById('stats').innerHTML=
+    stat('s-day','☀️',c.DN,'Дневных смен')+
+    stat('s-night','🌙',c.NN,'Ночных смен')+
+    stat('s-off','💤',c.OFF,'Выходных')+
+    stat('s-extra','✚',c.extra,'Подработок')+
+    stat('s-double','💰',c.dbl,'С двойной оплатой')+
+    stat('s-vac','🏖️',c.vac,'Дней отпуска')+
+    stat('s-sick','🤒',c.sick,'Дней больничного');
+}
+function stat(cls,ico,num,lbl){
+  return '<div class="stat '+cls+'"><div class="ico">'+ico+'</div><div class="num">'+num+'</div><div class="lbl">'+lbl+'</div></div>';
+}
+
+/* ===== МОДАЛКА ДНЯ ===== */
+const overlay=document.getElementById('overlay');
+let modalDate=null, modalDraft=null;
+function openModal(k,y,m,d){
+  modalDate={k,y,m,d};
+  modalDraft=JSON.parse(JSON.stringify(getDay(k)));
+  const wd=WD_FULL[(new Date(y,m,d)).getDay()];
+  document.getElementById('mTitle').textContent=d+' '+MONTHS[m].toLowerCase()+' '+y;
+  const stOpen=buildStatusMap()[k];
+  document.getElementById('mSub').textContent=capitalize(wd)+(stOpen==='vac'?' • входит в период отпуска 🏖️':stOpen==='sick'?' • входит в период больничного 🤒':'');
+  renderModalBody();
+  overlay.classList.add('open');
+}
+function closeModal(){ overlay.classList.remove('open'); modalDate=null; modalDraft=null; }
+overlay.addEventListener('click',e=>{ if(e.target===overlay) closeModal(); });
+
+function renderModalBody(){
+  const {y,m,d,k}=modalDate;
+  const auto=baseShift(y,m,d);
+  const eff=modalDraft.override||auto;
+  const stOpen=buildStatusMap()[k];
+
+  const bl=document.getElementById('mBase');
+  if(stOpen==='vac'||stOpen==='sick'){
+    bl.innerHTML='<div class="badge '+stOpen+'">'+(stOpen==='vac'?'🏖️ Отпуск':'🤒 Больничный')+'</div>'+
+      '<div class="txt">'+(stOpen==='vac'?'Отпуск 🌴':'Больничный 🍵')+'<small>Этот день уже помечен — смены не учитываются</small></div>';
+  }else if(eff==='OFF'){
+    bl.innerHTML='<div class="badge" style="background:var(--off);color:var(--muted)">💤 Выходной</div>'+
+      '<div class="txt">Выходной<small>По графику: '+DAYNAME[auto]+'</small></div>';
+  }else{
+    bl.innerHTML='<div class="badge '+(eff==='DN'?'dn':'nn')+'">'+(eff==='DN'?'☀️ Дневная':'🌙 Ночная')+(modalDraft.double?'<span class="x2">×2</span>':'')+'</div>'+
+      '<div class="txt">'+DAYNAME[eff]+'<small>'+(modalDraft.override?'Ручная установка':'По графику')+' • '+DAYNAME[auto]+' автоматически'+(modalDraft.override&&modalDraft.override!==auto?' (переопределено)':'')+'</small></div>';
+  }
+
+  document.querySelectorAll('#mSeg button').forEach(b=>{
+    b.className='';
+    const v=b.dataset.v;
+    const isSel=(v==='auto'&&!modalDraft.override)||(v===modalDraft.override);
+    if(isSel){
+      if(v==='DN')b.classList.add('dn'); else if(v==='NN')b.classList.add('nn'); else b.classList.add('off');
+      b.classList.add('active');
+    }
+  });
+
+  document.getElementById('mDouble').className='switch'+(modalDraft.double?' on':'');
+
+  const nameIn=document.getElementById('mName');
+  nameIn.value=modalDraft.name||'';
+  nameIn.oninput=()=>{ modalDraft.name=nameIn.value; };
+
+  const ex=document.getElementById('mExtras'); ex.innerHTML='';
+  modalDraft.extras.forEach((e,i)=>{
+    const row=document.createElement('div');
+    row.className='extra-item';
+    row.innerHTML=
+      '<button class="typebtn '+(e.type==='DN'?'dn':'nn')+'">'+(e.type==='DN'?'☀️ Дневная':'🌙 Ночная')+'</button>'+
+      '<input type="text" placeholder="Название (напр. Подра)" value="'+escapeHTML(e.label)+'" maxlength="20">'+
+      '<button class="del">🗑</button>';
+    row.querySelector('.typebtn').onclick=()=>{ e.type=e.type==='DN'?'NN':'DN'; renderModalBody(); };
+    row.querySelector('input').oninput=ev=>{ e.label=ev.target.value; };
+    row.querySelector('.del').onclick=()=>{ modalDraft.extras.splice(i,1); renderModalBody(); };
+    ex.appendChild(row);
+  });
+}
+
+document.getElementById('mSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  modalDraft.override=(b.dataset.v==='auto')?null:b.dataset.v;
+  renderModalBody();
+});
+document.getElementById('mDouble').onclick=()=>{ modalDraft.double=!modalDraft.double; renderModalBody(); };
+document.getElementById('mAdd').onclick=()=>{
+  const {y,m,d}=modalDate;
+  const eff=modalDraft.override||baseShift(y,m,d);
+  modalDraft.extras.push({type:eff==='NN'?'DN':'NN', label:''});
+  renderModalBody();
+};
+document.getElementById('mReset').onclick=()=>{ delete edits[modalDate.k]; saveEdits(); closeModal(); render(); };
+document.getElementById('mSave').onclick=()=>{
+  const k=modalDate.k;
+  const clean={
+    override:modalDraft.override||null,
+    double:!!modalDraft.double,
+    name:(modalDraft.name||'').trim(),
+    extras:modalDraft.extras.filter(e=>e.type).map(e=>({type:e.type,label:(e.label||'').trim()}))
+  };
+  const isEmpty=!clean.override&&!clean.double&&!clean.name&&clean.extras.length===0;
+  if(isEmpty) delete edits[k]; else edits[k]=clean;
+  saveEdits(); closeModal(); render();
+};
+
+/* ===== ОТПУСКА / БОЛЬНИЧНЫЕ ===== */
+const GEN_MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const SHORT_MONTHS=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const vacOverlay=document.getElementById('vacOverlay');
+let vacType='vac';
+
+function pluralDays(n){
+  const a=Math.abs(n)%100, b=a%10;
+  if(a>10&&a<20) return 'дней';
+  if(b>1&&b<5) return 'дня';
+  if(b===1) return 'день';
+  return 'дней';
+}
+function formatRange(startStr,days){
+  const p=startStr.split('-').map(Number);
+  const s=new Date(p[0],p[1]-1,p[2]);
+  const e=new Date(p[0],p[1]-1,p[2]+days-1);
+  const G=GEN_MONTHS,S=SHORT_MONTHS;
+  if(s.getFullYear()===e.getFullYear()&&s.getMonth()===e.getMonth())
+    return s.getDate()===e.getDate()?s.getDate()+' '+G[s.getMonth()]+' '+s.getFullYear():s.getDate()+'–'+e.getDate()+' '+G[s.getMonth()]+' '+e.getFullYear();
+  if(s.getFullYear()===e.getFullYear())
+    return s.getDate()+' '+S[s.getMonth()]+' — '+e.getDate()+' '+S[e.getMonth()]+' '+e.getFullYear();
+  return s.getDate()+' '+G[s.getMonth()]+' '+s.getFullYear()+' — '+e.getDate()+' '+G[e.getMonth()]+' '+e.getFullYear();
+}
+function renderVacSeg(){
+  document.querySelectorAll('#vacSeg button').forEach(b=>{ b.className=(b.dataset.v===vacType)?('active '+b.dataset.v):''; });
+}
+function renderVacList(){
+  const list=document.getElementById('vacList');
+  if(!ranges.length){ list.innerHTML='<div class="vac-empty">Пока пусто — добавь первый период выше 👆🧶</div>'; return; }
+  list.innerHTML='';
+  [...ranges].sort((a,b)=>a.start.localeCompare(b.start)).forEach(r=>{
+    const item=document.createElement('div');
+    item.className='vac-item';
+    item.innerHTML='<div class="vac-ico '+r.type+'">'+(r.type==='vac'?'🏖️':'🤒')+'</div>'+
+      '<div class="vac-info"><div class="t">'+(r.type==='vac'?'Отпуск 🌴':'Больничный 🍵')+' · '+r.days+' '+pluralDays(r.days)+'</div>'+
+      '<div class="d">'+formatRange(r.start,r.days)+'</div></div>'+
+      '<button class="del" title="Удалить">🗑️</button>';
+    item.querySelector('.del').onclick=()=>{ ranges=ranges.filter(x=>x.id!==r.id); saveRanges(); renderVacList(); render(); };
+    list.appendChild(item);
+  });
+}
+function openVacManager(type,dateStr){
+  vacType=type||'vac';
+  const startIn=document.getElementById('vacStart');
+  if(dateStr){ startIn.value=dateStr; }
+  else if(!startIn.value){
+    const n=new Date();
+    startIn.value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+  }
+  document.getElementById('vacErr').style.display='none';
+  renderVacSeg(); renderVacList();
+  vacOverlay.classList.add('open');
+}
+function closeVacManager(){ vacOverlay.classList.remove('open'); }
+
+document.getElementById('vacSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  vacType=b.dataset.v; renderVacSeg();
+});
+document.getElementById('vacAddBtn').onclick=()=>{
+  const startVal=document.getElementById('vacStart').value;
+  const days=parseInt(document.getElementById('vacDays').value,10);
+  const err=document.getElementById('vacErr');
+  if(!startVal||!days||days<1){ err.textContent='Укажи дату начала и количество дней (от 1) 🧶'; err.style.display='block'; return; }
+  err.style.display='none';
+  ranges.push({id:Date.now()+'-'+Math.floor(Math.random()*1e6),type:vacType,start:startVal,days:Math.min(days,366)});
+  saveRanges(); renderVacList(); render();
+};
+document.getElementById('vacBtn').onclick=()=>openVacManager('vac',null);
+document.getElementById('vacClose').onclick=closeVacManager;
+vacOverlay.addEventListener('click',e=>{ if(e.target===vacOverlay) closeVacManager(); });
+document.getElementById('mAddVac').onclick=()=>{ if(modalDate) openVacManager('vac',modalDate.k); };
+document.getElementById('mAddSick').onclick=()=>{ if(modalDate) openVacManager('sick',modalDate.k); };
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(vacOverlay.classList.contains('open')){ closeVacManager(); return; }
+    if(overlay.classList.contains('open')){ closeModal(); return; }
+  }
+});
+
+function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+render();
+</script>
+</body>
+</html>

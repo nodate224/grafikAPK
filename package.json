@@ -1,0 +1,21 @@
+{
+  "name": "my-shift-schedule",
+  "displayName": "Мой график смен",
+  "version": "1.0.0",
+  "description": "Милый график смен с котиками, лошадками и вязаными игрушками",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cordova-android": "^13.0.0"
+  },
+  "cordova": {
+    "platforms": [
+      "android"
+    ],
+    "plugins": {}
+  }
+}
